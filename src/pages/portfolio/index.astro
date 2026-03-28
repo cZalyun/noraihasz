@@ -1,0 +1,32 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import PortfolioGrid from '@components/PortfolioGrid.astro';
+import { useTranslations } from '@i18n/index';
+import { siteConfig } from '@config/site.config';
+
+const locale = 'hu' as const;
+const t = useTranslations(locale);
+---
+
+<Layout
+  title={t.meta.portfolioTitle}
+  description={t.meta.portfolioDescription}
+  locale={locale}
+  ogImage={siteConfig.images.ogPortfolio}
+>
+  <section class="py-16 sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <SectionHeading as="h1">{t.portfolio.heading}</SectionHeading>
+        <p class="mt-4 text-lg text-brand-600 dark:text-brand-400">
+          {t.portfolio.intro}
+        </p>
+      </div>
+
+      <div class="mt-12">
+        <PortfolioGrid locale={locale} />
+      </div>
+    </div>
+  </section>
+</Layout>

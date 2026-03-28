@@ -1,0 +1,20 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Hero from '@components/Hero.astro';
+import TestimonialCarousel from '@components/TestimonialCarousel.astro';
+import CtaSection from '@components/CtaSection.astro';
+import { useTranslations } from '@i18n/index';
+
+const locale = 'en' as const;
+const t = useTranslations(locale);
+---
+
+<Layout
+  title={t.meta.homeTitle}
+  description={t.meta.homeDescription}
+  locale={locale}
+>
+  <Hero locale={locale} />
+  <TestimonialCarousel locale={locale} />
+  <CtaSection locale={locale} />
+</Layout>

@@ -1,0 +1,49 @@
+---
+import type { Locale } from '@config/site.config';
+import { siteConfig } from '@config/site.config';
+import { useTranslations } from '@i18n/index';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="scroll-reveal text-center">
+      <h2
+        class="font-display text-3xl font-bold text-brand-900 sm:text-4xl dark:text-brand-50"
+      >
+        {t.cta.heading}
+      </h2>
+      <p
+        class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-brand-600 dark:text-brand-300"
+      >
+        {t.cta.text}
+      </p>
+      <div class="mt-8">
+        <a
+          href={`mailto:${siteConfig.contact.email}`}
+          class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-10 py-4 text-base font-semibold text-white shadow-lg shadow-brand-900/20 transition-all hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-900/25 active:scale-[0.98] dark:bg-brand-600 dark:shadow-brand-950/30 dark:hover:bg-brand-500"
+        >
+          {t.cta.button}
+          <svg
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+            ></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

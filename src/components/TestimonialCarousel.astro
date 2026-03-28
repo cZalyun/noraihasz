@@ -1,0 +1,179 @@
+---
+import type { Locale } from '@config/site.config';
+import { useTranslations } from '@i18n/index';
+import { testimonials } from '@data/testimonials';
+import SectionHeading from '@components/SectionHeading.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="py-16 sm:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <SectionHeading class="scroll-reveal text-center">
+      {t.testimonials.heading}
+    </SectionHeading>
+
+    <div class="scroll-reveal relative mt-12" id="testimonial-carousel">
+      <div class="overflow-hidden">
+        <div
+          id="testimonial-track"
+          class="flex transition-transform duration-500 ease-out"
+        >
+          {
+            testimonials.map((item, index) => (
+              <div
+                class="w-full flex-shrink-0 px-4"
+                data-testimonial-index={index}
+              >
+                <blockquote class="mx-auto max-w-3xl">
+                  <div class="relative">
+                    <svg
+                      class="absolute -top-4 -left-2 size-8 text-brand-200 dark:text-brand-700"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+                    </svg>
+                    <p class="relative text-center font-display text-lg leading-relaxed text-brand-700 italic sm:text-xl dark:text-brand-300">
+                      {item.text[locale]}
+                    </p>
+                  </div>
+                </blockquote>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-8 flex items-center justify-center gap-3">
+        <button
+          id="testimonial-prev"
+          type="button"
+          class="flex size-10 items-center justify-center rounded-full border border-brand-200 text-brand-600 transition-all hover:border-brand-400 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-400 dark:hover:border-brand-500 dark:hover:bg-brand-800"
+          aria-label="Previous"
+        >
+          <svg
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <div id="testimonial-dots" class="flex gap-2">
+          {
+            testimonials.map((_, index) => (
+              <button
+                type="button"
+                class:list={[
+                  'size-2.5 rounded-full transition-all',
+                  index === 0
+                    ? 'bg-brand-800 dark:bg-brand-200'
+                    : 'bg-brand-200 dark:bg-brand-700',
+                ]}
+                data-dot-index={index}
+                aria-label={`Testimonial ${index + 1}`}
+              />
+            ))
+          }
+        </div>
+
+        <button
+          id="testimonial-next"
+          type="button"
+          class="flex size-10 items-center justify-center rounded-full border border-brand-200 text-brand-600 transition-all hover:border-brand-400 hover:bg-brand-50 dark:border-brand-700 dark:text-brand-400 dark:hover:border-brand-500 dark:hover:bg-brand-800"
+          aria-label="Next"
+        >
+          <svg
+            class="size-5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    function initCarousel() {
+      var track = document.getElementById('testimonial-track');
+      var prev = document.getElementById('testimonial-prev');
+      var next = document.getElementById('testimonial-next');
+      var dots = document.getElementById('testimonial-dots');
+      if (!track || !prev || !next || !dots) return;
+
+      var items = track.children;
+      var total = items.length;
+      var current = 0;
+      var autoplayInterval = null;
+
+      function goTo(idx) {
+        current = ((idx % total) + total) % total;
+        track.style.transform = 'translateX(-' + current * 100 + '%)';
+        var allDots = dots.querySelectorAll('button');
+        allDots.forEach(function (d, i) {
+          if (i === current) {
+            d.classList.remove('bg-brand-200', 'dark:bg-brand-700');
+            d.classList.add('bg-brand-800', 'dark:bg-brand-200');
+          } else {
+            d.classList.remove('bg-brand-800', 'dark:bg-brand-200');
+            d.classList.add('bg-brand-200', 'dark:bg-brand-700');
+          }
+        });
+      }
+
+      function startAutoplay() {
+        stopAutoplay();
+        autoplayInterval = setInterval(function () {
+          goTo(current + 1);
+        }, 6000);
+      }
+
+      function stopAutoplay() {
+        if (autoplayInterval) clearInterval(autoplayInterval);
+      }
+
+      prev.addEventListener('click', function () {
+        stopAutoplay();
+        goTo(current - 1);
+        startAutoplay();
+      });
+      next.addEventListener('click', function () {
+        stopAutoplay();
+        goTo(current + 1);
+        startAutoplay();
+      });
+      dots.querySelectorAll('button').forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          stopAutoplay();
+          goTo(parseInt(dot.getAttribute('data-dot-index') || '0'));
+          startAutoplay();
+        });
+      });
+
+      goTo(0);
+      startAutoplay();
+    }
+
+    initCarousel();
+    document.addEventListener('astro:after-swap', initCarousel);
+  })();
+</script>

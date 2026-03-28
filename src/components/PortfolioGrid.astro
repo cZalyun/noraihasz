@@ -1,0 +1,59 @@
+---
+import type { Locale } from '@config/site.config';
+import { portfolioCategories } from '@data/portfolio';
+import { useTranslations } from '@i18n/index';
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const basePath = locale === 'hu' ? '/portfolio' : '/en/portfolio';
+
+const categoryColors = [
+  'from-rose-100 to-rose-50 dark:from-rose-950/40 dark:to-rose-900/20 hover:from-rose-200 hover:to-rose-100 dark:hover:from-rose-900/50 dark:hover:to-rose-800/30',
+  'from-violet-100 to-violet-50 dark:from-violet-950/40 dark:to-violet-900/20 hover:from-violet-200 hover:to-violet-100 dark:hover:from-violet-900/50 dark:hover:to-violet-800/30',
+  'from-amber-100 to-amber-50 dark:from-amber-950/40 dark:to-amber-900/20 hover:from-amber-200 hover:to-amber-100 dark:hover:from-amber-900/50 dark:hover:to-amber-800/30',
+  'from-sky-100 to-sky-50 dark:from-sky-950/40 dark:to-sky-900/20 hover:from-sky-200 hover:to-sky-100 dark:hover:from-sky-900/50 dark:hover:to-sky-800/30',
+  'from-emerald-100 to-emerald-50 dark:from-emerald-950/40 dark:to-emerald-900/20 hover:from-emerald-200 hover:to-emerald-100 dark:hover:from-emerald-900/50 dark:hover:to-emerald-800/30',
+  'from-orange-100 to-orange-50 dark:from-orange-950/40 dark:to-orange-900/20 hover:from-orange-200 hover:to-orange-100 dark:hover:from-orange-900/50 dark:hover:to-orange-800/30',
+];
+---
+
+<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+  {
+    portfolioCategories.map((cat, index) => (
+      <a
+        href={`${basePath}/${cat.slug[locale]}`}
+        class:list={[
+          'group relative overflow-hidden rounded-2xl bg-gradient-to-br p-8 shadow-sm transition-all hover:shadow-lg',
+          categoryColors[index % categoryColors.length],
+        ]}
+      >
+        <div class="relative z-10">
+          <h3 class="font-display text-2xl font-semibold text-brand-900 dark:text-brand-100">
+            {cat.title[locale]}
+          </h3>
+          <p class="mt-3 text-sm leading-relaxed text-brand-600 dark:text-brand-300">
+            {cat.description[locale]}
+          </p>
+          <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-800 transition-colors group-hover:text-brand-600 dark:text-brand-200 dark:group-hover:text-brand-100">
+            {t.portfolio.readMore}
+            <svg
+              class="size-4 transition-transform group-hover:translate-x-1"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </span>
+        </div>
+      </a>
+    ))
+  }
+</div>

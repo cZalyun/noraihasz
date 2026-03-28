@@ -1,0 +1,18 @@
+---
+import Layout from '@layouts/Layout.astro';
+import ContactSection from '@components/ContactSection.astro';
+import { useTranslations } from '@i18n/index';
+import { siteConfig } from '@config/site.config';
+
+const locale = 'hu' as const;
+const t = useTranslations(locale);
+---
+
+<Layout
+  title={t.meta.contactTitle}
+  description={t.meta.contactDescription}
+  locale={locale}
+  ogImage={siteConfig.images.ogContact}
+>
+  <ContactSection locale={locale} />
+</Layout>

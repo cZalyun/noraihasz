@@ -1,0 +1,85 @@
+---
+import type { Locale } from '@config/site.config';
+import { siteConfig } from '@config/site.config';
+import { useTranslations } from '@i18n/index';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="relative overflow-hidden py-16 sm:py-24 lg:py-32">
+  <div class="absolute inset-0 -z-10">
+    <div
+      class="absolute inset-0 bg-gradient-to-br from-brand-50 via-white to-brand-100/50 dark:from-brand-950 dark:via-surface-dark dark:to-brand-900/30"
+    >
+    </div>
+    <div
+      class="absolute top-20 right-10 size-72 rounded-full bg-brand-200/30 blur-3xl dark:bg-brand-800/20"
+    >
+    </div>
+    <div
+      class="absolute bottom-10 left-10 size-96 rounded-full bg-brand-100/40 blur-3xl dark:bg-brand-900/20"
+    >
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="animate-fade-in-up order-2 lg:order-1">
+        <img
+          src={siteConfig.images.homeHero}
+          alt={siteConfig.name}
+          class="w-full rounded-2xl object-cover shadow-xl ring-1 ring-brand-900/5 dark:ring-brand-100/10"
+          width="4898"
+          height="3265"
+          loading="eager"
+        />
+      </div>
+
+      <div class="order-1 lg:order-2">
+        <p
+          class="animate-fade-in-up text-sm font-medium uppercase tracking-widest text-brand-500 dark:text-brand-400"
+          style="animation-delay: 0.1s;"
+        >
+          Freelance {locale === 'hu' ? 'újságíró' : 'journalist'}
+        </p>
+        <h1
+          class="mt-4 animate-fade-in-up font-display text-4xl font-bold tracking-tight text-brand-900 sm:text-5xl lg:text-6xl dark:text-brand-50"
+          style="animation-delay: 0.2s;"
+        >
+          {t.hero.greeting}
+        </h1>
+        <p
+          class="mt-6 animate-fade-in-up text-lg leading-relaxed text-brand-600 sm:text-xl dark:text-brand-300"
+          style="animation-delay: 0.3s;"
+        >
+          {t.hero.tagline}
+        </p>
+        <div class="mt-10 animate-fade-in-up" style="animation-delay: 0.4s;">
+          <a
+            href={t.hero.ctaLink}
+            class="inline-flex items-center gap-2 rounded-full bg-brand-800 px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-900/20 transition-all hover:bg-brand-700 hover:shadow-xl hover:shadow-brand-900/25 active:scale-[0.98] dark:bg-brand-600 dark:shadow-brand-950/30 dark:hover:bg-brand-500"
+          >
+            {t.hero.cta}
+            <svg
+              class="size-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,182 @@
+---
+import type { Locale } from '@config/site.config';
+import { siteConfig } from '@config/site.config';
+import { getNavItems, getLocalePath } from '@config/navigation.config';
+import { useTranslations } from '@i18n/index';
+import ThemeToggle from '@components/ThemeToggle.astro';
+import LangSwitcher from '@components/LangSwitcher.astro';
+
+interface Props {
+  locale: Locale;
+  currentPath: string;
+}
+
+const { locale, currentPath } = Astro.props;
+const t = useTranslations(locale);
+const headerItems = getNavItems('header');
+const homePath = getLocalePath('home', locale);
+
+const navLabels: Record<string, string> = {
+  about: t.nav.about,
+  services: t.nav.services,
+  portfolio: t.nav.portfolio,
+  atelier: t.nav.atelier,
+  contact: t.nav.contact,
+};
+---
+
+<header
+  id="site-header"
+  class="fixed top-0 right-0 left-0 z-50 border-b border-brand-100/50 bg-surface-light/80 backdrop-blur-lg transition-all duration-300 dark:border-brand-800/50 dark:bg-surface-dark/80"
+>
+  <div
+    class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8"
+  >
+    <a
+      href={homePath}
+      class="font-display text-xl font-semibold tracking-wide text-brand-900 transition-colors hover:text-brand-700 dark:text-brand-100 dark:hover:text-brand-300"
+    >
+      {siteConfig.name}
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
+      {
+        headerItems.map((item) => {
+          const href = item.slugs[locale];
+          const isActive =
+            currentPath === href ||
+            (href !== '/' && href !== '/en' && currentPath.startsWith(href));
+          return (
+            <a
+              href={href}
+              class:list={[
+                'rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-brand-100 text-brand-900 dark:bg-brand-800 dark:text-brand-100'
+                  : 'text-brand-600 hover:bg-brand-50 hover:text-brand-900 dark:text-brand-400 dark:hover:bg-brand-800/50 dark:hover:text-brand-100',
+              ]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {navLabels[item.key]}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <ThemeToggle locale={locale} />
+      <LangSwitcher locale={locale} currentPath={currentPath} />
+
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="inline-flex items-center justify-center rounded-lg p-2 text-brand-600 transition-colors hover:bg-brand-50 hover:text-brand-900 md:hidden dark:text-brand-400 dark:hover:bg-brand-800/50 dark:hover:text-brand-100"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t.nav.menuOpen}
+      >
+        <svg
+          id="menu-icon-open"
+          class="size-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <svg
+          id="menu-icon-close"
+          class="hidden size-6"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-brand-100/50 bg-surface-light/95 backdrop-blur-lg md:hidden dark:border-brand-800/50 dark:bg-surface-dark/95"
+  >
+    <nav
+      class="mx-auto max-w-6xl px-4 py-4 sm:px-6"
+      aria-label="Mobile navigation"
+    >
+      <div class="flex flex-col gap-1">
+        {
+          headerItems.map((item) => {
+            const href = item.slugs[locale];
+            const isActive =
+              currentPath === href ||
+              (href !== '/' && href !== '/en' && currentPath.startsWith(href));
+            return (
+              <a
+                href={href}
+                class:list={[
+                  'rounded-lg px-4 py-3 text-base font-medium transition-colors',
+                  isActive
+                    ? 'bg-brand-100 text-brand-900 dark:bg-brand-800 dark:text-brand-100'
+                    : 'text-brand-600 hover:bg-brand-50 hover:text-brand-900 dark:text-brand-400 dark:hover:bg-brand-800/50 dark:hover:text-brand-100',
+                ]}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {navLabels[item.key]}
+              </a>
+            );
+          })
+        }
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (function () {
+    function initMobileMenu() {
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const menu = document.getElementById('mobile-menu');
+      const openIcon = document.getElementById('menu-icon-open');
+      const closeIcon = document.getElementById('menu-icon-close');
+      if (!toggle || !menu || !openIcon || !closeIcon) return;
+
+      function close() {
+        menu.classList.add('hidden');
+        openIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+
+      toggle.addEventListener('click', function () {
+        const isOpen = !menu.classList.contains('hidden');
+        if (isOpen) {
+          close();
+        } else {
+          menu.classList.remove('hidden');
+          openIcon.classList.add('hidden');
+          closeIcon.classList.remove('hidden');
+          toggle.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      menu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', close);
+      });
+    }
+
+    initMobileMenu();
+    document.addEventListener('astro:after-swap', initMobileMenu);
+  })();
+</script>

@@ -1,0 +1,72 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Layout from '@layouts/Layout.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { useTranslations } from '@i18n/index';
+import { portfolioCategories } from '@data/portfolio';
+import { siteConfig } from '@config/site.config';
+
+export const getStaticPaths = (() => {
+  return portfolioCategories.map((cat) => ({
+    params: { category: cat.slug.hu },
+    props: { category: cat },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const locale = 'hu' as const;
+const t = useTranslations(locale);
+const { category } = Astro.props as Props;
+---
+
+<Layout
+  title={`${category.title[locale]} – ${t.portfolio.heading} – ${siteConfig.name}`}
+  description={category.description[locale]}
+  locale={locale}
+  ogImage={siteConfig.images.ogPortfolio}
+>
+  <section class="py-16 sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <a
+        href="/portfolio"
+        class="mb-8 inline-flex items-center gap-1.5 text-sm font-medium text-brand-500 transition-colors hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-200"
+      >
+        <svg
+          class="size-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        {t.portfolio.backToPortfolio}
+      </a>
+
+      <SectionHeading as="h1">{category.title[locale]}</SectionHeading>
+      <p class="mt-4 max-w-3xl text-lg text-brand-600 dark:text-brand-400">
+        {category.description[locale]}
+      </p>
+
+      {
+        category.articles.length > 0 ? (
+          <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {category.articles.map((article) => (
+              <ArticleCard article={article} locale={locale} />
+            ))}
+          </div>
+        ) : (
+          <div class="mt-12 rounded-2xl border border-dashed border-brand-200 p-12 text-center dark:border-brand-700">
+            <p class="text-brand-500 dark:text-brand-400">
+              Tartalom hamarosan...
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,84 @@
+---
+import { siteConfig } from '@config/site.config';
+import { getAlternateLocaleUrl } from '@config/navigation.config';
+import type { Locale } from '@config/site.config';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  ogImage?: string;
+  canonicalPath?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  locale,
+  ogImage = siteConfig.images.ogDefault,
+  canonicalPath,
+  type = 'website',
+} = Astro.props;
+
+const currentPath = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = `${siteConfig.url}${currentPath}`;
+const ogImageUrl = ogImage.startsWith('http')
+  ? ogImage
+  : `${siteConfig.url}${ogImage}`;
+const alternateLang = locale === 'hu' ? 'en' : 'hu';
+const alternateUrl = `${siteConfig.url}${getAlternateLocaleUrl(currentPath, alternateLang as Locale)}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: siteConfig.name,
+      url: siteConfig.url,
+      inLanguage: locale === 'hu' ? 'hu-HU' : 'en-US',
+    },
+    {
+      '@type': 'Person',
+      name: siteConfig.name,
+      url: siteConfig.url,
+      jobTitle: locale === 'hu' ? 'Freelance újságíró' : 'Freelance Journalist',
+      email: siteConfig.contact.email,
+      telephone: siteConfig.contact.phone,
+      sameAs: [siteConfig.social.linkedin, siteConfig.social.instagram],
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={siteConfig.name} />
+<link rel="canonical" href={canonicalUrl} />
+
+<meta property="og:type" content={type} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content={locale === 'hu' ? 'hu_HU' : 'en_US'} />
+<meta
+  property="og:locale:alternate"
+  content={locale === 'hu' ? 'en_US' : 'hu_HU'}
+/>
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<link rel="alternate" hreflang={alternateLang} href={alternateUrl} />
+<link rel="alternate" hreflang={locale} href={canonicalUrl} />
+<link rel="alternate" hreflang="x-default" href={siteConfig.url} />
+
+<script
+  is:inline
+  type="application/ld+json"
+  set:html={JSON.stringify(jsonLd)}
+/>

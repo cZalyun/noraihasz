@@ -1,0 +1,53 @@
+---
+import Layout from '@layouts/Layout.astro';
+import SectionHeading from '@components/SectionHeading.astro';
+import ServiceCard from '@components/ServiceCard.astro';
+import ContactSection from '@components/ContactSection.astro';
+import { useTranslations } from '@i18n/index';
+import { siteConfig } from '@config/site.config';
+import { services } from '@data/services';
+
+const locale = 'en' as const;
+const t = useTranslations(locale);
+---
+
+<Layout
+  title={t.meta.servicesTitle}
+  description={t.meta.servicesDescription}
+  locale={locale}
+  ogImage={siteConfig.images.ogServices}
+>
+  <section class="py-16 sm:py-24">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <SectionHeading as="h1">{t.services.heading}</SectionHeading>
+          <p
+            class="mt-4 text-lg leading-relaxed text-brand-600 dark:text-brand-400"
+          >
+            {t.services.subtitle}
+          </p>
+        </div>
+        <div>
+          <img
+            src={siteConfig.images.services}
+            alt={t.services.heading}
+            class="w-full rounded-2xl object-cover shadow-xl ring-1 ring-brand-900/5 dark:ring-brand-100/10"
+            width="4566"
+            height="3041"
+          />
+        </div>
+      </div>
+
+      <div class="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          services.map((service) => (
+            <ServiceCard service={service} locale={locale} />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <ContactSection locale={locale} />
+</Layout>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noraihasz.peterbenceczaun.me/sitemap-index.xml
